@@ -606,6 +606,16 @@ async def health_loop() -> None:
                     ok = (await c.get(url)).status_code == 200
                 except Exception:  # noqa: BLE001
                     ok = False
+                ip = state.CONFIG.get("health_resolve_ip")
+                if not ok and ip:
+                    # Optional: a local resolver that negative-caches DNS can make a working tunnel
+                    # look down; retry against a known edge IP (e.g. any Cloudflare IP for a proxied host).
+                    from urllib.parse import urlsplit
+                    host = urlsplit(state.PUBLIC_URL).hostname
+                    r = await asyncio.to_thread(subprocess.run, [
+                        "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-m", "15",
+                        "--resolve", f"{host}:443:{ip}", url], capture_output=True, text=True)
+                    ok = r.stdout.strip() == "200"
             if ok != HEALTH["public_ok"]:
                 state.events.add(kind="system", name="public_endpoint",
                                  summary="reachable" if ok else "UNREACHABLE", ok=ok)

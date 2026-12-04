@@ -70,6 +70,18 @@ The tool set Fo sees is `CORE_TOOLS` in `src/fo_bridge/daemon.py`. To change it,
 newline-separated list to `~/.local/state/fo-bridge/tools.txt` (`*` = every tool), restart, and press
 **Refresh** on the connection in Wajo (Wajo caches the tool list).
 
+## Settings
+
+`~/.local/state/fo-bridge/config.json` (written by the installer; edit and re-run `./install.sh`):
+
+| Key | Meaning |
+|---|---|
+| `public_url` | HTTPS base that forwards to 127.0.0.1:9131 |
+| `owner_name` | Name Fo uses for you in its instructions (default: your macOS first name) |
+| `sign_identity` | Optional code-signing identity for the app (keeps permission grants across rebuilds) |
+| `bundle_id` | Optional bundle id for the app (default `local.fobridge.FoBridge`) |
+| `health_resolve_ip` | Optional: IP to retry the reachability check against when local DNS caches failures |
+
 ## Security
 
 - **Fo can do anything you can do on this Mac**: run commands, read and write files, send messages,

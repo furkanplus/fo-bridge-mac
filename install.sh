@@ -75,6 +75,11 @@ ok "fo-bridge installed in $ROOT/.venv"
 
 # ------------------------------------------------------------------ 3. menubar app
 bold "3/7 Building the menubar app"
+# Optional build settings from config.json: sign_identity (stable signing keeps macOS permission
+# grants across rebuilds) and bundle_id.
+pyget() { [ -f "$CONFIG" ] && /usr/bin/python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get(sys.argv[2],''))" "$CONFIG" "$1" 2>/dev/null || true; }
+export FOBRIDGE_SIGN_IDENTITY="${FOBRIDGE_SIGN_IDENTITY:-$(pyget sign_identity)}"
+export FOBRIDGE_BUNDLE_ID="${FOBRIDGE_BUNDLE_ID:-$(pyget bundle_id)}"
 menubar/build.sh >/dev/null
 ok "build/FoBridge.app"
 
