@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>FoBridge setup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--fg:#1c1c1a;--mut:#6b6b66;--line:#e4e4df;--ok:#1f8a4c;--bad:#c2410c;--acc:#2a5bd7}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--fg:#ececea;--mut:#9a9a94;--line:#2e2e2b;--ok:#4ade80;--bad:#fb923c;--acc:#7aa2ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}h1{font-size:24px;margin:0 0 4px}p.sub{color:var(--mut);margin:0 0 24px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.hd{display:flex;align-items:center;gap:10px}.hd h2{font-size:16px;margin:0;flex:1}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--mut);flex:none}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.body{margin:8px 0 0 32px;color:var(--mut)}.body b{color:var(--fg)}
+code{font:12px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:block;overflow-wrap:anywhere;color:var(--fg);margin:6px 0}
+button,a.btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-block;margin:4px 6px 0 0}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:default}
+input{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:340px;max-width:100%}
+ol{margin:6px 0;padding-left:20px}.perm{display:flex;gap:8px;align-items:center;margin:2px 0;color:var(--fg)}
+.perm span.s{width:16px}.ok-t{color:var(--ok)}.bad-t{color:var(--bad)}pre{white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;color:var(--fg)}
+.msg{font-size:13px;margin-top:6px}
+</style></head><body><main>
+<h1>FoBridge setup</h1>
+<p class="sub">Connect wajo.ai Fo and this Mac in both directions. Each step checks itself live, so you can leave this page open while you click through Wajo.</p>
+
+<div class="step" id="s1"><div class="hd"><div class="dot">1</div><h2>Bridge running and reachable</h2></div>
+<div class="body" id="b1">Checking…</div></div>
+
+<div class="step" id="s2"><div class="hd"><div class="dot">2</div><h2>Fo can control this Mac</h2></div>
+<div class="body">In Wajo: <b>Settings → Connections → Add MCP → Enter manually</b>, paste this URL, name it <b>My Mac</b>, press Connect (if it says "Couldn't add", press Connect again).
+<code id="mcpurl">__MCP_URL__</code>
+<button onclick="copy('mcpurl')">Copy URL</button><a class="btn" href="https://wajo.ai/user/connections" target="_blank">Open Wajo Connections</a>
+<div class="msg" id="b2"></div><div class="msg" style="color:var(--mut)">The URL contains a secret: treat it like a password. Wajo caches the tool list:
+after FoBridge gains new tools, hover <b>My Mac</b> in Connections and press <b>Refresh</b>.</div></div></div>
+
+<div class="step" id="s3"><div class="hd"><div class="dot">3</div><h2>This Mac can talk to Fo</h2></div>
+<div class="body">Links the bridge to Fo's own MCP (OAuth). A Wajo page opens: press <b>Allow</b>.
+<div><button class="pri" id="lf" onclick="login('fo')">Link Fo account</button></div><div class="msg" id="b3"></div></div></div>
+
+<div class="step" id="s4"><div class="hd"><div class="dot">4</div><h2>Fo can reach out to this Mac (webhook)</h2></div>
+<div class="body">In Wajo: <b>Settings → Fo MCP → Webhooks → Add webhook</b>. Name <b>My Mac</b>, endpoint:
+<code id="hookurl">__WEBHOOK_URL__</code><button onclick="copy('hookurl')">Copy URL</button><a class="btn" href="https://wajo.ai/user/apps" target="_blank">Open Wajo Fo MCP</a>
+<ol><li>Keep <b>Scheduled actions</b> + <b>Proactive messages</b>; untick <b>Conversation replies</b> (otherwise every chat pings the Mac).</li>
+<li>Save, press <b>Copy</b> on the signing secret and paste it here:</li></ol>
+<input id="sec" placeholder="whsec_…" type="password"> <button onclick="saveSecret()">Save secret</button>
+<li style="list-style:none;margin-top:6px">Then press <b>Send test</b> in Wajo.</li><div class="msg" id="b4"></div></div></div>
+
+<div class="step" id="s5"><div class="hd"><div class="dot">5</div><h2>Beeper (optional): WhatsApp, Telegram, Signal…</h2></div>
+<div class="body">Needs Beeper Desktop running. Beeper asks you to approve <b>Fo Mac Bridge</b>.
+<div><button id="lb" onclick="login('beeper')">Link Beeper</button></div><div class="msg" id="b5"></div></div></div>
+
+<div class="step" id="s6"><div class="hd"><div class="dot">6</div><h2>macOS permissions</h2></div>
+<div class="body"><div id="b6">Checking…</div>
+<button onclick="recheck()" id="rc">Re-check</button><button onclick="fix('all')">Fix all</button>
+<div class="msg" style="color:var(--mut)">Granting Screen Recording or Full Disk Access makes macOS quit FoBridge; it restarts by itself within seconds.</div></div></div>
+
+<div class="step" id="s7"><div class="hd"><div class="dot">7</div><h2>Test everything</h2></div>
+<div class="body"><button class="pri" onclick="selftest()" id="st">Run self-test</button>
+<button onclick="ping()" id="pg">Ask Fo to check the Mac</button><pre id="b7"></pre></div></div>
+
+<div style="margin-top:18px"><button class="pri" onclick="done()">Finish setup</button> <span class="msg" id="fin"></span></div>
+</main>
+<script>
+const T="__TOKEN__", H={"x-fo-bridge-token":T,"content-type":"application/json"};
+const api=(p,o={})=>fetch(p,{...o,headers:H}).then(r=>r.json());
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+history.replaceState(null,'','/setup');
+function mark(n,ok){const d=document.querySelector('#s'+n+' .dot');d.className='dot '+(ok===true?'ok':ok===false?'bad':'');d.textContent=ok===true?'✓':n}
+function copy(id){navigator.clipboard.writeText($(id).textContent)}
+function ago(ts){if(!ts)return'';const s=(Date.now()-new Date(ts))/1000;return s<90?Math.round(s)+'s ago':s<5400?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}
+async function login(svc){const b=svc==='fo'?$('lf'):$('lb');b.disabled=true;
+ const r=await api('/fo/login?service='+svc,{method:'POST'});b.disabled=false;
+ $(svc==='fo'?'b3':'b5').textContent=r.auth_url?'Browser opened: approve there, this page updates by itself.':(r.tools&&r.tools.length?'Already linked.':(r.error||'Could not start sign-in'))}
+async function saveSecret(){const r=await api('/setup/webhook-secret',{method:'POST',body:JSON.stringify({secret:$('sec').value})});
+ $('b4').textContent=r.ok?'Saved. Now press Send test in Wajo.':r.error;if(r.ok)$('sec').value=''}
+async function fix(item){$('b6').insertAdjacentHTML('beforeend','<div class="msg">Fixing… follow any macOS prompt or the Settings window.</div>');
+ const r=await api('/perms/fix',{method:'POST',body:JSON.stringify({item})});poll()}
+async function recheck(){$('rc').disabled=true;$('rc').textContent='Checking (up to 2 min)…';await api('/perms?refresh=1');$('rc').disabled=false;$('rc').textContent='Re-check';poll()}
+async function selftest(){$('st').disabled=true;$('b7').textContent='Running (about a minute)…';
+ const r=await api('/selftest',{method:'POST'});$('b7').textContent=r.output;$('st').disabled=false;mark(7,r.ok)}
+async function ping(){$('pg').disabled=true;$('b7').textContent='Asking Fo… (up to 3 min)';
+ const r=await api('/fo/send',{method:'POST',body:JSON.stringify({new:true,text:"Setup check from FoBridge: use your My Mac connection, call mac_status, and reply in one line with the frontmost app and the time on the Mac."})});
+ $('b7').textContent=(r.ok?'Fo replied:\n':'Problem:\n')+(r.reply||r.error||JSON.stringify(r));$('pg').disabled=false;if(r.ok)mark(7,true)}
+async function done(){await api('/setup/done',{method:'POST'});$('fin').textContent='Done. You can close this page; the menubar keeps watching.'}
+async function poll(){let s;try{s=await api('/status')}catch(e){$('b1').textContent='Bridge not responding (it may be restarting)…';mark(1,false);return}
+ mark(1,s.public_ok===true);$('b1').innerHTML=`Daemon v${esc(s.version)}, up ${Math.round(s.uptime_s/60)} min. Public endpoint: <b>${s.public_ok===true?'reachable':s.public_ok===false?'NOT reachable':'checking…'}</b>${s.paused?' · <b class=bad-t>Fo control is PAUSED</b>':''}`;
+ const r=s.setup.fo_to_mac;mark(2,!!r);$('b2').innerHTML=r?`<span class=ok-t>Connected</span>: last request from <b>${esc(r.client)}</b> (${esc(r.method)}) ${ago(r.ts)}.`:'Waiting for Wajo to connect…';
+ mark(3,s.fo.authorized&&!s.fo.error);$('b3').innerHTML=s.fo.authorized?(s.fo.error?`<span class=bad-t>Linked but failing: ${esc(s.fo.error)}</span> (press Link again)`:`<span class=ok-t>Linked</span>, Fo tools: ${esc(s.fo.tools.join(', '))||'loading…'}`):'Not linked yet.';
+ mark(4,s.setup.webhook_secret_set&&!!s.setup.last_webhook);$('b4').innerHTML=(s.setup.webhook_secret_set?'Signing secret saved. ':'No signing secret yet. ')+(s.setup.last_webhook?`<span class=ok-t>Last delivery ${ago(s.setup.last_webhook)}</span>.`:'No delivery received yet.');
+ mark(5,s.beeper.authorized&&!s.beeper.error);$('b5').innerHTML=s.beeper.authorized?`<span class=ok-t>Linked</span>, ${s.beeper.tools.length} Beeper tools.`:'Not linked (optional).';
+ const p=s.perms||{};const it=p.items||{};mark(6,p.checked_at?(p.missing||[]).length===0:null);
+ $('b6').innerHTML=p.checked_at?Object.entries(it).map(([k,v])=>`<div class=perm><span class="s ${v.ok?'ok-t':'bad-t'}">${v.ok?'✓':v.ok===null?'?':'✗'}</span>${esc(v.label)}${!v.ok&&v.fixable?` <button data-k="${esc(k)}" onclick="fix(this.dataset.k)">Fix</button>`:''}</div>`).join('')+`<div class=msg>Checked ${ago(p.checked_at)}</div>`:'Not checked yet: press Re-check.';
+ if(s.setup.onboarded)$('fin').textContent='Setup was completed before; everything above is still live.'}
+poll();setInterval(poll,3000);
+</script></body></html>

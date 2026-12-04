@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>FoBridge</string>
+	<key>CFBundleExecutable</key>
+	<string>FoBridge</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.fobridge.FoBridge</string>
+	<key>CFBundleName</key>
+	<string>FoBridge</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Fo can automate apps on this Mac through FoBridge.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Fo can read and update your calendars and reminders through FoBridge.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Fo can read and update your calendars and reminders through FoBridge.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Fo can use the camera on this Mac through FoBridge.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Fo can record audio from this Mac through FoBridge.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Fo can read and update your calendars and reminders through FoBridge.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Fo can read and update your calendars and reminders through FoBridge.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Fo can capture the screen of this Mac through FoBridge.</string>
+</dict>
+</plist>

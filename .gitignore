@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+logs/
+signing/
+*.bak*
+*.p12
+*.pem
+*.key
+.DS_Store
+config.json
