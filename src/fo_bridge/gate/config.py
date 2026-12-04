@@ -118,7 +118,7 @@ class Config:
             "allow_any_path": self.allow_any_path,
             "unrestricted_filesystem_warning": (
                 "File tools can read and write ANY path on this Mac, including "
-                "~/.config/poke/credentials.json, SSH keys and browser data. This is "
+                "credential files, SSH keys and browser data. This is "
                 "what allow_any_path means."
                 if self.allow_any_path
                 else None
